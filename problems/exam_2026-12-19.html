@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>정보처리기능사 모의고사 제4회</title>
+<style>
+  :root{
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --text:#1c2331;
+    --sub:#5b6472;
+    --accent:#3457d5;
+    --accent-soft:#e8edff;
+    --correct:#1f9d55;
+    --correct-bg:#e6f7ed;
+    --wrong:#e0483e;
+    --wrong-bg:#fdeceb;
+    --border:#e3e6ee;
+    --badge-written:#3457d5;
+    --badge-practical:#c2621a;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    line-height:1.55;
+    padding-bottom:60px;
+  }
+  header{
+    background:linear-gradient(135deg,#3457d5,#5a7bff);
+    color:#fff;
+    padding:28px 20px 24px;
+    text-align:center;
+  }
+  header h1{
+    margin:0 0 6px;
+    font-size:1.4rem;
+    font-weight:800;
+  }
+  header p{
+    margin:0;
+    font-size:.85rem;
+    opacity:.9;
+  }
+  .backlink{
+    display:inline-block;
+    margin-top:14px;
+    font-size:.8rem;
+    color:#fff;
+    text-decoration:none;
+    border:1px solid rgba(255,255,255,.6);
+    padding:6px 14px;
+    border-radius:20px;
+  }
+  .wrap{
+    max-width:720px;
+    margin:0 auto;
+    padding:18px 14px 0;
+  }
+  .score-bar{
+    position:sticky;
+    top:0;
+    z-index:10;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:12px 16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:0 0 18px;
+    box-shadow:0 4px 14px rgba(30,40,80,.06);
+    font-size:.85rem;
+  }
+  .score-bar strong{color:var(--accent);font-size:1rem;}
+  .progress-track{
+    height:6px;
+    background:var(--accent-soft);
+    border-radius:6px;
+    overflow:hidden;
+    margin-top:8px;
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:var(--accent);
+    transition:width .3s ease;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:18px 16px 20px;
+    margin-bottom:16px;
+    box-shadow:0 2px 10px rgba(30,40,80,.04);
+  }
+  .card-head{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:10px;
+    flex-wrap:wrap;
+  }
+  .qnum{
+    font-weight:800;
+    color:var(--accent);
+    font-size:.95rem;
+  }
+  .badge{
+    font-size:.68rem;
+    font-weight:700;
+    padding:3px 9px;
+    border-radius:20px;
+    color:#fff;
+  }
+  .badge.written{background:var(--badge-written);}
+  .badge.practical{background:var(--badge-practical);}
+  .qtext{
+    font-size:1rem;
+    font-weight:600;
+    margin:4px 0 14px;
+    white-space:pre-line;
+  }
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .opt{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    text-align:left;
+    width:100%;
+    padding:12px 14px;
+    border:1.5px solid var(--border);
+    border-radius:12px;
+    background:#fbfcff;
+    font-size:.92rem;
+    color:var(--text);
+    cursor:pointer;
+    transition:all .15s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .opt:active{transform:scale(.98);}
+  .opt .oidx{
+    flex:0 0 auto;
+    width:22px;height:22px;
+    border-radius:50%;
+    background:var(--accent-soft);
+    color:var(--accent);
+    font-size:.75rem;
+    font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .opt.correct{
+    border-color:var(--correct);
+    background:var(--correct-bg);
+    color:var(--correct);
+  }
+  .opt.correct .oidx{background:var(--correct);color:#fff;}
+  .opt.wrong{
+    border-color:var(--wrong);
+    background:var(--wrong-bg);
+    color:var(--wrong);
+  }
+  .opt.wrong .oidx{background:var(--wrong);color:#fff;}
+  .opt.disabled{cursor:default;}
+  .opt.dim{opacity:.5;}
+
+  .short-answer input{
+    width:100%;
+    padding:12px 14px;
+    font-size:.95rem;
+    border:1.5px solid var(--border);
+    border-radius:12px;
+    background:#fbfcff;
+    color:var(--text);
+    font-family:inherit;
+  }
+  .short-answer input:focus{outline:2px solid var(--accent);border-color:var(--accent);}
+  .short-btn-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:10px;
+  }
+  .short-btn{
+    display:inline-block;
+    padding:10px 18px;
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    font-size:.88rem;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .short-btn:active{opacity:.85;}
+  .short-btn.ghost{
+    background:#fff;
+    color:var(--accent);
+    border:1.5px solid var(--accent);
+  }
+  .result-box{
+    margin-top:12px;
+    padding:12px 14px;
+    border-radius:12px;
+    font-size:.88rem;
+    display:none;
+  }
+  .result-box.show{display:block;}
+  .result-box.ok{background:var(--correct-bg);color:var(--correct);}
+  .result-box.no{background:var(--wrong-bg);color:var(--wrong);}
+  .result-box .rlabel{font-weight:800;margin-bottom:4px;}
+  .explain{
+    margin-top:12px;
+    padding:12px 14px;
+    background:#f7f8fc;
+    border-left:3px solid var(--accent);
+    border-radius:8px;
+    font-size:.85rem;
+    color:var(--sub);
+    display:none;
+  }
+  .explain.show{display:block;}
+  .explain b{color:var(--text);}
+
+  .reset-wrap{
+    text-align:center;
+    margin:26px 0 10px;
+  }
+  .reset-btn{
+    padding:12px 26px;
+    background:#fff;
+    border:1.5px solid var(--accent);
+    color:var(--accent);
+    border-radius:24px;
+    font-weight:700;
+    font-size:.9rem;
+    cursor:pointer;
+  }
+
+  @media (min-width:600px){
+    .qtext{font-size:1.08rem;}
+    .opt{font-size:.96rem;}
+  }
+  @media (min-width:768px){
+    header h1{font-size:1.7rem;}
+    .card{padding:24px 26px 26px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>정보처리기능사 모의고사 · 제4회</h1>
+  <p>필기 기출 유형 기반 연습문제 · 총 15문항 · 2026-12-19 출제</p>
+  <a class="backlink" href="../index.html">← 문제 목록으로</a>
+</header>
+
+<div class="wrap">
+  <div class="score-bar">
+    <div>
+      <div>정답 <strong id="scoreCorrect">0</strong> / <span id="scoreTotal">15</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div style="text-align:right;">
+      <div id="scorePercent" style="font-weight:800;color:var(--accent);font-size:1.15rem;">0%</div>
+      <div style="color:var(--sub);">진행률</div>
+    </div>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="reset-wrap">
+    <button class="reset-btn" id="resetBtn">다시 풀기</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    type:"written",
+    q:"CPU 제어장치의 레지스터 중, 다음에 실행할 명령어의 주소를 기억하는 레지스터는?",
+    kind:"mc",
+    options:["명령 레지스터(IR)", "메모리 버퍼 레지스터(MBR)", "프로그램 카운터(PC)", "누산기(Accumulator)"],
+    answer:2,
+    explain:"프로그램 카운터(PC)는 다음에 실행할 명령어의 주소를 기억합니다. 명령 레지스터(IR)는 현재 실행 중인 명령어를, MBR은 기억장치를 출입하는 데이터를 일시 저장하며, 누산기는 연산장치(ALU)에서 연산 결과를 일시 저장하는 레지스터입니다."
+  },
+  {
+    type:"written",
+    q:"명령어 실행 동작 단계(메이저 스테이트)의 순서로 옳은 것은?",
+    kind:"mc",
+    options:[
+      "인출(Fetch) → 간접(Indirect) → 실행(Execute) → 인터럽트(Interrupt)",
+      "간접(Indirect) → 인출(Fetch) → 실행(Execute) → 인터럽트(Interrupt)",
+      "인출(Fetch) → 실행(Execute) → 간접(Indirect) → 인터럽트(Interrupt)",
+      "인터럽트(Interrupt) → 인출(Fetch) → 간접(Indirect) → 실행(Execute)"
+    ],
+    answer:0,
+    explain:"명령어 실행 동작은 인출(Fetch) → 간접(Indirect) → 실행(Execute) → 인터럽트(Interrupt) 순서로 진행됩니다. 인출 단계에서 명령어를 가져오고, 간접 주소일 경우 간접 단계에서 실제 주소를 구한 뒤 실행하며, 인터럽트 요청이 있으면 인터럽트 단계로 넘어갑니다."
+  },
+  {
+    type:"written",
+    q:"2ⁿ개의 입력선 중 하나를 선택하여 단일 출력선으로 내보내는 조합논리회로는?",
+    kind:"mc",
+    options:["디코더(Decoder)", "인코더(Encoder)", "멀티플렉서(MUX)", "디멀티플렉서(DeMUX)"],
+    answer:2,
+    explain:"멀티플렉서(MUX)는 2ⁿ개의 입력 중 1개를 선택하여 한 곳으로 출력하는 회로입니다. 반대로 디멀티플렉서(DeMUX)는 1개의 입력선 정보를 2ⁿ개의 출력선 중 하나를 선택해 출력합니다."
+  },
+  {
+    type:"written",
+    q:"입출력장치와 CPU 간의 속도 차이를 해결하는 방법 중 '스풀링(Spooling)'에 대한 설명으로 옳은 것은?",
+    kind:"mc",
+    options:[
+      "주기억장치를 이용하며 단일 작업에 적합하다.",
+      "보조기억장치(디스크)를 이용하며 다중 작업에 적합하다.",
+      "CPU의 개입 없이 메모리와 입출력장치가 직접 데이터를 주고받는다.",
+      "예기치 않은 상황 발생 시 CPU가 하던 일을 멈추고 다른 작업을 처리한다."
+    ],
+    answer:1,
+    explain:"스풀링은 보조기억장치(디스크)를 버퍼처럼 사용하며 다중 작업에 적합합니다. 주기억장치를 이용하고 단일 작업에 적합한 것은 버퍼링입니다. ③은 DMA, ④는 인터럽트에 대한 설명입니다."
+  },
+  {
+    type:"written",
+    q:"인터럽트 우선순위 판별 방식 중 소프트웨어적인 방법에 해당하는 것은?",
+    kind:"mc",
+    options:["폴링(Polling)", "데이지 체인(Daisy Chain)", "병렬 우선순위 처리", "DMA(Direct Memory Access)"],
+    answer:0,
+    explain:"인터럽트 우선순위 판별 방식에는 폴링(소프트웨어 방식), 데이지 체인(하드웨어·직렬 방식), 병렬 우선 처리(하드웨어 방식)가 있습니다. DMA는 우선순위 판별 방식이 아니라 CPU 개입 없이 데이터를 전송하는 입출력 방식입니다."
+  },
+  {
+    type:"written",
+    q:"데이터베이스 설계 단계의 순서로 옳은 것은?",
+    kind:"mc",
+    options:[
+      "요구사항 분석 → 개념적 설계 → 논리적 설계 → 물리적 설계 → 구현",
+      "요구사항 분석 → 논리적 설계 → 개념적 설계 → 물리적 설계 → 구현",
+      "개념적 설계 → 요구사항 분석 → 물리적 설계 → 논리적 설계 → 구현",
+      "요구사항 분석 → 물리적 설계 → 논리적 설계 → 개념적 설계 → 구현"
+    ],
+    answer:0,
+    explain:"DB 설계 순서는 암기 키워드 '개.논.물'로, 요구사항 분석 → 개념적 설계 → 논리적 설계 → 물리적 설계 → 구현 순입니다. 개념적 설계에서 E-R 다이어그램을 만들고, 논리적 설계에서 DBMS에 맞는 스키마로 변환하며, 물리적 설계에서 저장 구조를 결정합니다."
+  },
+  {
+    type:"written",
+    q:"관계형 데이터베이스의 릴레이션에서 튜플(Tuple)의 개수를 의미하는 용어는?",
+    kind:"mc",
+    options:["차수(Degree)", "기수(Cardinality)", "도메인(Domain)", "스키마(Schema)"],
+    answer:1,
+    explain:"기수(Cardinality)는 튜플(행)의 개수, 차수(Degree)는 속성(열, Attribute)의 개수를 의미합니다. 도메인은 하나의 속성이 가질 수 있는 값의 범위, 스키마는 데이터베이스의 구조와 제약조건에 대한 명세입니다."
+  },
+  {
+    type:"written",
+    q:"SQL의 DROP 문에서 'CASCADE' 옵션에 대한 설명으로 옳은 것은?",
+    kind:"mc",
+    options:[
+      "제거할 요소를 다른 개체가 참조 중이면 제거를 취소한다.",
+      "제거할 요소를 참조하는 다른 개체까지 함께 제거한다.",
+      "제거된 요소를 이전 상태로 복구한다.",
+      "중복되는 행을 제거하고 한 번만 표시한다."
+    ],
+    answer:1,
+    explain:"DROP CASCADE는 제거할 요소를 참조하는 다른 개체도 함께 연쇄적으로 제거합니다. 참조 중이면 제거하지 않는 것은 DROP RESTRICT, 이전 상태로 되돌리는 것은 ROLLBACK, 중복 제거 검색은 SELECT DISTINCT입니다."
+  },
+  {
+    type:"written",
+    q:"시간 할당량(Time Slice)을 미리 정해두고, 각 프로세스가 그 시간 동안만 CPU를 사용한 뒤 준비 큐의 맨 뒤로 돌아가는 선점형 스케줄링 기법은?",
+    kind:"mc",
+    options:["FIFO(First In First Out)", "SRT(Shortest Remaining Time)", "RR(Round Robin)", "다단계 큐(Multi-level Queue)"],
+    answer:2,
+    explain:"RR(Round Robin)은 시간 조각(Time Slice)을 미리 정의하여 각 프로세스에 차례로 CPU를 제공하는 선점형 기법입니다. FIFO는 먼저 요청한 순서대로 할당하는 비선점형, SRT는 남은 실행 시간이 가장 짧은 프로세스에 할당하는 선점형, 다단계 큐는 프로세스를 그룹별 큐로 나누는 방식입니다."
+  },
+  {
+    type:"written",
+    q:"MS-DOS의 외부 명령어 중, 하드디스크를 논리적으로 여러 개의 드라이브로 나누는(파티션 설정) 명령어는?",
+    kind:"mc",
+    options:["FORMAT", "FDISK", "CHKDSK", "DEFRAG"],
+    answer:1,
+    explain:"FDISK는 하드디스크를 논리적으로 여러 디스크로 나누는 파티션 설정 명령어입니다. FORMAT은 디스크 초기화, CHKDSK는 디스크 상태 점검, DEFRAG는 단편화된 파일 저장 상태를 최적화하는 명령어입니다."
+  },
+  {
+    type:"written",
+    q:"펄스 코드 변조(PCM) 방식에서 송신 측의 처리 순서로 옳은 것은?",
+    kind:"mc",
+    options:[
+      "표본화 → 양자화 → 부호화",
+      "양자화 → 표본화 → 부호화",
+      "부호화 → 양자화 → 표본화",
+      "표본화 → 부호화 → 복호화"
+    ],
+    answer:0,
+    explain:"PCM 송신 측은 암기 키워드 '표.양.부'로 표본화(Sampling) → 양자화(Quantizing) → 부호화(Encoding) 순서로 처리합니다. 수신 측에서는 '복.여', 즉 복호화(Decoding) → 여과화(Filtering) 과정을 거칩니다."
+  },
+  {
+    type:"practical",
+    q:"[실기 단답형] 그레이 코드(Gray Code) 1101을 2진수로 변환한 값을 쓰시오. (4자리 숫자만)",
+    kind:"short",
+    accept:["1001"],
+    answerDisplay:"1001",
+    explain:"① Gray → 2진수 변환은 첫 번째 비트는 그대로 쓰고, 두 번째부터는 '바로 앞의 2진수 결과값'과 해당 Gray 비트를 XOR 합니다. (2진수 → Gray는 '그전 진수'끼리 XOR하는 것과 구별!)\n② 1번째: Gray 1 → 2진수 1\n③ 2번째: 앞 결과 1 ⊕ Gray 1 = 0\n④ 3번째: 앞 결과 0 ⊕ Gray 0 = 0\n⑤ 4번째: 앞 결과 0 ⊕ Gray 1 = 1\n⑥ 따라서 2진수는 1001 입니다. (검산: 1001을 Gray로 바꾸면 1, 1⊕0=1, 0⊕0=0, 0⊕1=1 → 1101 ✓)"
+  },
+  {
+    type:"practical",
+    q:"[실기 단답형] 6장의 디스크로 구성된 디스크 팩(Disk Pack)에서 데이터를 기록할 수 있는 면의 수를 구하시오. (단위 없이 숫자만)",
+    kind:"short",
+    accept:["10"],
+    answerDisplay:"10면",
+    explain:"① 디스크 한 장은 위·아래 2개의 면을 가지므로 6장 × 2 = 12면입니다.\n② 그러나 디스크 팩의 맨 위 면과 맨 아래 면은 보호를 위해 기록에 사용하지 않습니다.\n③ 공식: 기록면 수 = (디스크 팩 수 × 2) − 2\n④ 따라서 (6 × 2) − 2 = 10면 입니다."
+  },
+  {
+    type:"practical",
+    q:"[실기 단답형] '학생' 테이블에서 '학과' 속성의 값을 중복 없이 조회하는 SQL문을 작성하시오.",
+    kind:"short",
+    accept:["SELECT DISTINCT 학과 FROM 학생"],
+    answerDisplay:"SELECT DISTINCT 학과 FROM 학생;",
+    explain:"① 조회는 DML의 SELECT 문을 사용하며 기본 형식은 'SELECT 속성명 FROM 테이블명;' 입니다.\n② 같은 값이 여러 번 나오지 않도록 중복을 제거하려면 SELECT 바로 뒤에 DISTINCT 키워드를 붙입니다.\n③ 조회할 속성은 '학과', 대상 테이블은 '학생'이므로 SELECT DISTINCT 학과 FROM 학생; 이 됩니다.\n④ DISTINCT를 빼면 학생 수만큼 학과 이름이 중복되어 출력됩니다."
+  },
+  {
+    type:"practical",
+    q:"[실기 단답형] 명령어의 연산자부(OP-Code)가 5비트로 구성되어 있을 때, 표현할 수 있는 명령어의 최대 개수를 구하시오. (단위 없이 숫자만)",
+    kind:"short",
+    accept:["32"],
+    answerDisplay:"32개",
+    explain:"① OP-Code는 수행할 연산(명령)의 종류를 나타내며, n비트로는 서로 다른 2ⁿ가지 코드를 만들 수 있습니다.\n② 예) 3비트 → 2³ = 8개의 명령어 사용 가능\n③ 5비트이므로 2⁵ = 32개의 명령어를 표현할 수 있습니다."
+  }
+];
+
+const quizEl = document.getElementById('quiz');
+let answered = new Array(QUESTIONS.length).fill(false);
+let correctCount = 0;
+
+function normalize(str){
+  return str.trim().toLowerCase().replace(/\s+/g,' ').replace(/[;；]+$/,'').trim();
+}
+
+function updateScore(){
+  const total = QUESTIONS.length;
+  const answeredCount = answered.filter(Boolean).length;
+  document.getElementById('scoreCorrect').textContent = correctCount;
+  document.getElementById('scoreTotal').textContent = total;
+  const pct = total ? Math.round((answeredCount/total)*100) : 0;
+  document.getElementById('scorePercent').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function renderQuestion(item, idx){
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const head = document.createElement('div');
+  head.className = 'card-head';
+  const qnum = document.createElement('span');
+  qnum.className = 'qnum';
+  qnum.textContent = 'Q' + (idx+1);
+  const badge = document.createElement('span');
+  badge.className = 'badge ' + (item.type === 'written' ? 'written' : 'practical');
+  badge.textContent = item.type === 'written' ? '필기' : '실기';
+  head.appendChild(qnum);
+  head.appendChild(badge);
+  card.appendChild(head);
+
+  const qtext = document.createElement('div');
+  qtext.className = 'qtext';
+  qtext.textContent = item.q;
+  card.appendChild(qtext);
+
+  const explain = document.createElement('div');
+  explain.className = 'explain';
+  explain.innerHTML = '<b>해설</b><br>' + item.explain;
+
+  if(item.kind === 'mc'){
+    const optWrap = document.createElement('div');
+    optWrap.className = 'options';
+    item.options.forEach((optText, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.innerHTML = '<span class="oidx">' + (oi+1) + '</span><span>' + optText + '</span>';
+      btn.addEventListener('click', () => {
+        if(answered[idx]) return;
+        answered[idx] = true;
+        const isCorrect = oi === item.answer;
+        if(isCorrect) correctCount++;
+        Array.from(optWrap.children).forEach((b, bi) => {
+          b.classList.add('disabled');
+          if(bi === item.answer) b.classList.add('correct');
+          else if(bi === oi) b.classList.add('wrong');
+          else b.classList.add('dim');
+        });
+        explain.classList.add('show');
+        updateScore();
+      });
+      optWrap.appendChild(btn);
+    });
+    card.appendChild(optWrap);
+  } else {
+    const saWrap = document.createElement('div');
+    saWrap.className = 'short-answer';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = '정답을 입력하세요';
+    const btnRow = document.createElement('div');
+    btnRow.className = 'short-btn-row';
+    const btn = document.createElement('button');
+    btn.className = 'short-btn';
+    btn.textContent = '정답 확인';
+    const explainBtn = document.createElement('button');
+    explainBtn.className = 'short-btn ghost';
+    explainBtn.textContent = '해설 보기';
+    const resultBox = document.createElement('div');
+    resultBox.className = 'result-box';
+
+    function check(){
+      if(answered[idx]) return;
+      answered[idx] = true;
+      const userVal = normalize(input.value || '');
+      const isCorrect = item.accept.some(a => normalize(a) === userVal);
+      if(isCorrect) correctCount++;
+      resultBox.classList.add('show');
+      resultBox.classList.add(isCorrect ? 'ok' : 'no');
+      resultBox.innerHTML = '<div class="rlabel">' + (isCorrect ? '✓ 정답입니다' : '✗ 오답입니다') +
+        '</div>모범 답안: ' + item.answerDisplay;
+      input.disabled = true;
+      btn.disabled = true;
+      explain.classList.add('show');
+      updateScore();
+    }
+
+    btn.addEventListener('click', check);
+    input.addEventListener('keydown', (e) => { if(e.key === 'Enter') check(); });
+    explainBtn.addEventListener('click', () => { explain.classList.add('show'); });
+
+    btnRow.appendChild(btn);
+    btnRow.appendChild(explainBtn);
+    saWrap.appendChild(input);
+    saWrap.appendChild(btnRow);
+    saWrap.appendChild(resultBox);
+    card.appendChild(saWrap);
+  }
+
+  card.appendChild(explain);
+  quizEl.appendChild(card);
+}
+
+function shuffleForRender(item){
+  if(item.kind !== 'mc') return item;
+  const tagged = item.options.map((opt, i) => ({opt, isAnswer: i === item.answer}));
+  for(let i = tagged.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
+  }
+  return {
+    ...item,
+    options: tagged.map(t => t.opt),
+    answer: tagged.findIndex(t => t.isAnswer)
+  };
+}
+
+function renderAll(){
+  quizEl.innerHTML = '';
+  answered = new Array(QUESTIONS.length).fill(false);
+  correctCount = 0;
+  QUESTIONS.map(shuffleForRender).forEach((item, idx) => renderQuestion(item, idx));
+  updateScore();
+}
+
+document.getElementById('resetBtn').addEventListener('click', renderAll);
+
+renderAll();
+</script>
+
+</body>
+</html>
