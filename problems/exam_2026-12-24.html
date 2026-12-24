@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>정보처리기능사 모의고사 제4회</title>
+<style>
+  :root{
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --text:#1c2331;
+    --sub:#5b6472;
+    --accent:#3457d5;
+    --accent-soft:#e8edff;
+    --correct:#1f9d55;
+    --correct-bg:#e6f7ed;
+    --wrong:#e0483e;
+    --wrong-bg:#fdeceb;
+    --border:#e3e6ee;
+    --badge-written:#3457d5;
+    --badge-practical:#c2621a;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    line-height:1.55;
+    padding-bottom:60px;
+  }
+  header{
+    background:linear-gradient(135deg,#3457d5,#5a7bff);
+    color:#fff;
+    padding:28px 20px 24px;
+    text-align:center;
+  }
+  header h1{
+    margin:0 0 6px;
+    font-size:1.4rem;
+    font-weight:800;
+  }
+  header p{
+    margin:0;
+    font-size:.85rem;
+    opacity:.9;
+  }
+  .backlink{
+    display:inline-block;
+    margin-top:14px;
+    font-size:.8rem;
+    color:#fff;
+    text-decoration:none;
+    border:1px solid rgba(255,255,255,.6);
+    padding:6px 14px;
+    border-radius:20px;
+  }
+  .wrap{
+    max-width:720px;
+    margin:0 auto;
+    padding:18px 14px 0;
+  }
+  .score-bar{
+    position:sticky;
+    top:0;
+    z-index:10;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:12px 16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:0 0 18px;
+    box-shadow:0 4px 14px rgba(30,40,80,.06);
+    font-size:.85rem;
+  }
+  .score-bar strong{color:var(--accent);font-size:1rem;}
+  .progress-track{
+    height:6px;
+    background:var(--accent-soft);
+    border-radius:6px;
+    overflow:hidden;
+    margin-top:8px;
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:var(--accent);
+    transition:width .3s ease;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:18px 16px 20px;
+    margin-bottom:16px;
+    box-shadow:0 2px 10px rgba(30,40,80,.04);
+  }
+  .card-head{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:10px;
+    flex-wrap:wrap;
+  }
+  .qnum{
+    font-weight:800;
+    color:var(--accent);
+    font-size:.95rem;
+  }
+  .badge{
+    font-size:.68rem;
+    font-weight:700;
+    padding:3px 9px;
+    border-radius:20px;
+    color:#fff;
+  }
+  .badge.written{background:var(--badge-written);}
+  .badge.practical{background:var(--badge-practical);}
+  .qtext{
+    font-size:1rem;
+    font-weight:600;
+    margin:4px 0 14px;
+    white-space:pre-line;
+  }
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .opt{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    text-align:left;
+    width:100%;
+    padding:12px 14px;
+    border:1.5px solid var(--border);
+    border-radius:12px;
+    background:#fbfcff;
+    font-size:.92rem;
+    color:var(--text);
+    cursor:pointer;
+    transition:all .15s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .opt:active{transform:scale(.98);}
+  .opt .oidx{
+    flex:0 0 auto;
+    width:22px;height:22px;
+    border-radius:50%;
+    background:var(--accent-soft);
+    color:var(--accent);
+    font-size:.75rem;
+    font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .opt.correct{
+    border-color:var(--correct);
+    background:var(--correct-bg);
+    color:var(--correct);
+  }
+  .opt.correct .oidx{background:var(--correct);color:#fff;}
+  .opt.wrong{
+    border-color:var(--wrong);
+    background:var(--wrong-bg);
+    color:var(--wrong);
+  }
+  .opt.wrong .oidx{background:var(--wrong);color:#fff;}
+  .opt.disabled{cursor:default;}
+  .opt.dim{opacity:.5;}
+
+  .short-answer input{
+    width:100%;
+    padding:12px 14px;
+    font-size:.95rem;
+    border:1.5px solid var(--border);
+    border-radius:12px;
+    background:#fbfcff;
+    color:var(--text);
+    font-family:inherit;
+  }
+  .short-answer input:focus{outline:2px solid var(--accent);border-color:var(--accent);}
+  .short-btn-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:10px;
+  }
+  .short-btn{
+    display:inline-block;
+    padding:10px 18px;
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    font-size:.88rem;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .short-btn:active{opacity:.85;}
+  .short-btn.ghost{
+    background:#fff;
+    color:var(--accent);
+    border:1.5px solid var(--accent);
+  }
+  .result-box{
+    margin-top:12px;
+    padding:12px 14px;
+    border-radius:12px;
+    font-size:.88rem;
+    display:none;
+  }
+  .result-box.show{display:block;}
+  .result-box.ok{background:var(--correct-bg);color:var(--correct);}
+  .result-box.no{background:var(--wrong-bg);color:var(--wrong);}
+  .result-box .rlabel{font-weight:800;margin-bottom:4px;}
+  .explain{
+    margin-top:12px;
+    padding:12px 14px;
+    background:#f7f8fc;
+    border-left:3px solid var(--accent);
+    border-radius:8px;
+    font-size:.85rem;
+    color:var(--sub);
+    display:none;
+  }
+  .explain.show{display:block;}
+  .explain b{color:var(--text);}
+
+  .reset-wrap{
+    text-align:center;
+    margin:26px 0 10px;
+  }
+  .reset-btn{
+    padding:12px 26px;
+    background:#fff;
+    border:1.5px solid var(--accent);
+    color:var(--accent);
+    border-radius:24px;
+    font-weight:700;
+    font-size:.9rem;
+    cursor:pointer;
+  }
+
+  @media (min-width:600px){
+    .qtext{font-size:1.08rem;}
+    .opt{font-size:.96rem;}
+  }
+  @media (min-width:768px){
+    header h1{font-size:1.7rem;}
+    .card{padding:24px 26px 26px;}
+  }
+  .explain{white-space:pre-line;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>정보처리기능사 모의고사 · 제4회</h1>
+  <p>필기 기출 유형 기반 연습문제 · 총 15문항 · 2026-12-24 출제</p>
+  <a class="backlink" href="../index.html">← 문제 목록으로</a>
+</header>
+
+<div class="wrap">
+  <div class="score-bar">
+    <div>
+      <div>정답 <strong id="scoreCorrect">0</strong> / <span id="scoreTotal">15</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div style="text-align:right;">
+      <div id="scorePercent" style="font-weight:800;color:var(--accent);font-size:1.15rem;">0%</div>
+      <div style="color:var(--sub);">진행률</div>
+    </div>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="reset-wrap">
+    <button class="reset-btn" id="resetBtn">다시 풀기</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    type:"written",
+    q:"연산장치(ALU)의 구성 요소 중, 연산 결과를 일시적으로 저장하며 연산의 중심이 되는 레지스터는?",
+    kind:"mc",
+    options:["누산기(Accumulator)", "명령 레지스터(IR)", "프로그램 카운터(PC)", "메모리 버퍼 레지스터(MBR)"],
+    answer:0,
+    explain:"누산기(Accumulator)는 연산장치에 속하며 연산 결과를 일시적으로 저장합니다. IR(현재 실행 중인 명령어 기억), PC(다음에 실행할 명령어의 위치 기억), MBR(기억장치를 출입하는 데이터 저장)은 제어장치 쪽 레지스터입니다."
+  },
+  {
+    type:"written",
+    q:"전가산기(Full Adder)에 A=1, B=0, 하위 자리올림수 Ci=1이 입력될 때, 합(S)과 자리올림수(Co)의 값으로 옳은 것은?",
+    kind:"mc",
+    options:["S=0, Co=1", "S=1, Co=0", "S=1, Co=1", "S=0, Co=0"],
+    answer:0,
+    explain:"① 합: S = (A⊕B)⊕Ci = (1⊕0)⊕1 = 1⊕1 = 0\n② 자리올림수: Co = (A⊕B)·Ci + A·B = 1·1 + 1·0 = 1\n③ 1+0+1 = 10(2)이므로 S=0, Co=1이 맞습니다."
+  },
+  {
+    type:"written",
+    q:"우수(짝수, Even) 패리티 방식으로 전송된 다음 8비트 코드 중, 오류가 발생한 것으로 판정되는 것은? (패리티 비트 포함)",
+    kind:"mc",
+    options:["01110110", "10110100", "11001010", "00011011"],
+    answer:0,
+    explain:"우수 패리티는 전체 코드에서 1인 비트의 개수가 짝수여야 합니다. 01110110은 1이 5개(홀수)이므로 오류로 판정됩니다. 나머지는 모두 1이 4개입니다. 패리티 검사는 1비트 오류의 검출만 가능하고 교정은 할 수 없습니다."
+  },
+  {
+    type:"written",
+    q:"메모리 액세스를 LOAD와 STORE 명령어만으로 한정하며, 레지스터의 수가 많은 마이크로프로세서 구조는?",
+    kind:"mc",
+    options:["RISC", "CISC", "DMA", "PSW"],
+    answer:0,
+    explain:"RISC는 메모리 접근을 LOAD와 STORE로 한정하고, 레지스터가 많으며 명령어가 단순해 속도가 빠른 대신 프로그래밍이 복잡합니다. CISC는 명령어 종류가 많고 복잡한 구조입니다. DMA는 CPU 참여 없이 입출력장치와 메모리가 직접 데이터를 주고받는 방식, PSW는 시스템의 순간 상태를 기록한 정보입니다."
+  },
+  {
+    type:"written",
+    q:"기록된 내용을 자외선으로 지우고 다시 프로그램을 입력할 수 있는 기억장치는?",
+    kind:"mc",
+    options:["EPROM", "Mask ROM", "캐시 메모리", "연관 기억장치"],
+    answer:0,
+    explain:"EPROM은 자외선으로 내용을 지우고 다시 기록할 수 있는 ROM입니다. Mask ROM은 제조 과정에서 내용이 기록되어 변경할 수 없고, 캐시 메모리는 CPU와 주기억장치의 속도 차이를 줄이는 고속 메모리, 연관 기억장치는 내용으로 자료를 찾는 장치입니다."
+  },
+  {
+    type:"written",
+    q:"DBMS의 필수 기능 중, 데이터의 무결성 유지, 보안 및 권한 검사, 병행 제어를 담당하는 것은?",
+    kind:"mc",
+    options:["제어 기능", "정의 기능", "조작 기능", "번역 기능"],
+    answer:0,
+    explain:"DBMS의 필수 기능은 '정.조.제'(정의·조작·제어)입니다. 무결성·보안·권한 검사·병행 제어는 제어 기능입니다. 정의 기능은 데이터 구조를 정의하고, 조작 기능은 사용자와 DB 사이의 인터페이스 수단을 제공합니다. 번역 기능은 필수 기능이 아닙니다."
+  },
+  {
+    type:"written",
+    q:"SQL의 뷰(VIEW)에 대한 설명으로 옳지 않은 것은?",
+    kind:"mc",
+    options:[
+      "데이터가 물리적으로 저장되는 기본 테이블이다.",
+      "기본 테이블로부터 유도된 가상 테이블이다.",
+      "복잡한 질의를 간단하게 표현할 수 있다.",
+      "필요한 데이터만 보여 줄 수 있어 관리가 쉽다."
+    ],
+    answer:0,
+    explain:"뷰는 기본 테이블로부터 만들어지는 '가상 테이블'로, 일반적으로 데이터를 물리적으로 따로 저장하지 않습니다. 관리가 용이하고 명령문이 간단해지는 것이 장점입니다."
+  },
+  {
+    type:"written",
+    q:"운영체제의 제어 프로그램에 해당하지 않는 것은?",
+    kind:"mc",
+    options:["언어 번역 프로그램", "감시 프로그램", "작업 제어 프로그램", "자료 관리 프로그램"],
+    answer:0,
+    explain:"제어 프로그램은 '감.작.데'로 감시 프로그램, 작업 제어 프로그램, 자료(데이터) 관리 프로그램입니다. 언어 번역 프로그램은 서비스 프로그램과 함께 처리 프로그램에 속합니다."
+  },
+  {
+    type:"written",
+    q:"MS-DOS의 외부 명령어 중, 단편화된 파일의 저장 상태를 최적화하는 명령어는?",
+    kind:"mc",
+    options:["DEFRAG", "CHKDSK", "FDISK", "UNDELETE"],
+    answer:0,
+    explain:"DEFRAG는 디스크에 흩어진(단편화된) 파일을 정리하여 저장 상태를 최적화합니다. CHKDSK는 디스크 상태 점검, FDISK는 파티션 설정, UNDELETE는 삭제된 파일 복구 명령어입니다."
+  },
+  {
+    type:"written",
+    q:"UNIX에서 앞 명령어의 출력을 뒤 명령어의 입력으로 전달하는 기능은?",
+    kind:"mc",
+    options:["pipe", "fork", "finger", "ping"],
+    answer:0,
+    explain:"파이프(pipe)는 앞 명령어의 출력을 다음 명령어의 입력으로 연결하며, 쉘에서는 '|' 기호로 사용합니다. fork는 새로운 프로세스 생성, finger는 사용자 정보 조회, ping은 네트워크 문제 진단에 사용합니다."
+  },
+  {
+    type:"written",
+    q:"인접한 통신 회선 간의 전기적 결합으로 인해, 한 회선의 신호가 다른 회선에 영향을 주는 현상은?",
+    kind:"mc",
+    options:["누화(Cross Talk)", "충격성 잡음(Impulse Noise)", "페란티(Ferranti) 현상", "교착 상태(Deadlock)"],
+    answer:0,
+    explain:"누화(혼선)는 전기적 결합에 의해 서로 다른 회선에 영향을 주는 현상입니다. 충격성 잡음은 회선 접촉 불량 등으로 순간적으로 일어나는 높은 전력의 잡음, 페란티 현상은 수단이 개방된 선로에서 수단 전압이 송단 전압보다 커지는 현상, 교착 상태는 프로세스가 일어날 수 없는 사건을 무한정 기다리는 상태입니다."
+  },
+  {
+    type:"practical",
+    q:"[실기 단답형] 16진수 2A7을 8진수로 변환한 값을 쓰시오. (숫자만)",
+    kind:"short",
+    accept:["1247"],
+    answerDisplay:"1247",
+    explain:"① 16진수 1자리를 2진수 4자리로 바꿉니다: 2 = 0010, A = 1010, 7 = 0111 → 001010100111\n② 오른쪽부터 3자리씩 묶습니다: 001 / 010 / 100 / 111\n③ 각 묶음을 8진수로 바꿉니다: 1 / 2 / 4 / 7\n④ 따라서 2A7(16) = 1247(8) 입니다. (검산: 둘 다 10진수 679)"
+  },
+  {
+    type:"practical",
+    q:"[실기 단답형] 사용자 'KIM'에게 '회원' 테이블을 검색(SELECT)할 수 있는 권한을 부여하는 SQL문을 작성하시오.",
+    kind:"short",
+    accept:["GRANT SELECT ON 회원 TO KIM"],
+    answerDisplay:"GRANT SELECT ON 회원 TO KIM;",
+    explain:"① 권한 부여는 DCL의 GRANT 문을 사용하며 형식은 'GRANT 권한 ON 테이블명 TO 사용자;' 입니다.\n② 검색 권한은 SELECT, 대상 테이블은 회원, 사용자는 KIM 입니다.\n③ 반대로 권한을 취소할 때는 'REVOKE SELECT ON 회원 FROM KIM;' 을 사용합니다.\n④ GRANT는 TO, REVOKE는 FROM과 함께 쓴다는 점을 구분해서 암기합니다."
+  },
+  {
+    type:"practical",
+    q:"[실기 단답형] 라운드 로빈(RR) 스케줄링에서 P1, P2, P3이 이 순서로 시각 0에 모두 도착했고, 실행 시간은 각각 5, 3, 2이다. 시간 할당량이 2일 때 P2의 반환 시간을 구하시오. (문맥 교환 시간은 무시, 숫자만)",
+    kind:"short",
+    accept:["9"],
+    answerDisplay:"9",
+    explain:"① 할당량 2씩 차례로 실행합니다: P1(0~2) → P2(2~4) → P3(4~6, 완료)\n② 두 번째 순환: P1(6~8) → P2(8~9, 남은 1을 실행하고 완료)\n③ 마지막으로 P1(9~10, 완료)이 실행됩니다.\n④ 반환 시간 = 완료 시각 − 도착 시각 = 9 − 0 = 9 입니다."
+  },
+  {
+    type:"practical",
+    q:"[실기 단답형] IP 주소가 203.10.5.77인 호스트가 해당 클래스의 기본 서브넷 마스크를 사용할 때, 이 호스트가 속한 네트워크 주소를 쓰시오. (예: 0.0.0.0 형식)",
+    kind:"short",
+    accept:["203.10.5.0"],
+    answerDisplay:"203.10.5.0",
+    explain:"① 첫 번째 옥텟이 192~223이면 C 클래스이므로, 203으로 시작하는 주소는 C 클래스입니다.\n② C 클래스의 기본 서브넷 마스크는 255.255.255.0 입니다.\n③ IP 주소와 서브넷 마스크를 AND 연산하면 앞의 세 옥텟은 그대로, 마지막 옥텟은 0이 됩니다.\n④ 따라서 네트워크 주소는 203.10.5.0 입니다."
+  }
+];
+
+const quizEl = document.getElementById('quiz');
+let answered = new Array(QUESTIONS.length).fill(false);
+let correctCount = 0;
+
+function normalize(str){
+  return str.trim().toLowerCase()
+    .replace(/[‘’“”"`]/g,"'")          // 모바일 자동 변환 따옴표 통일
+    .replace(/\s+/g,' ')
+    .replace(/\s*([=<>*,()';；])\s*/g,'$1')  // 기호 앞뒤 공백 무시
+    .replace(/[;；]+$/,'').trim();
+}
+
+function updateScore(){
+  const total = QUESTIONS.length;
+  const answeredCount = answered.filter(Boolean).length;
+  document.getElementById('scoreCorrect').textContent = correctCount;
+  document.getElementById('scoreTotal').textContent = total;
+  const pct = total ? Math.round((answeredCount/total)*100) : 0;
+  document.getElementById('scorePercent').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function renderQuestion(item, idx){
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const head = document.createElement('div');
+  head.className = 'card-head';
+  const qnum = document.createElement('span');
+  qnum.className = 'qnum';
+  qnum.textContent = 'Q' + (idx+1);
+  const badge = document.createElement('span');
+  badge.className = 'badge ' + (item.type === 'written' ? 'written' : 'practical');
+  badge.textContent = item.type === 'written' ? '필기' : '실기';
+  head.appendChild(qnum);
+  head.appendChild(badge);
+  card.appendChild(head);
+
+  const qtext = document.createElement('div');
+  qtext.className = 'qtext';
+  qtext.textContent = item.q;
+  card.appendChild(qtext);
+
+  const explain = document.createElement('div');
+  explain.className = 'explain';
+  explain.innerHTML = '<b>해설</b><br>' + item.explain;
+
+  if(item.kind === 'mc'){
+    const optWrap = document.createElement('div');
+    optWrap.className = 'options';
+    item.options.forEach((optText, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.innerHTML = '<span class="oidx">' + (oi+1) + '</span><span>' + optText + '</span>';
+      btn.addEventListener('click', () => {
+        if(answered[idx]) return;
+        answered[idx] = true;
+        const isCorrect = oi === item.answer;
+        if(isCorrect) correctCount++;
+        Array.from(optWrap.children).forEach((b, bi) => {
+          b.classList.add('disabled');
+          if(bi === item.answer) b.classList.add('correct');
+          else if(bi === oi) b.classList.add('wrong');
+          else b.classList.add('dim');
+        });
+        explain.classList.add('show');
+        updateScore();
+      });
+      optWrap.appendChild(btn);
+    });
+    card.appendChild(optWrap);
+  } else {
+    const saWrap = document.createElement('div');
+    saWrap.className = 'short-answer';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = '정답을 입력하세요';
+    const btnRow = document.createElement('div');
+    btnRow.className = 'short-btn-row';
+    const btn = document.createElement('button');
+    btn.className = 'short-btn';
+    btn.textContent = '정답 확인';
+    const explainBtn = document.createElement('button');
+    explainBtn.className = 'short-btn ghost';
+    explainBtn.textContent = '해설 보기';
+    const resultBox = document.createElement('div');
+    resultBox.className = 'result-box';
+
+    function check(){
+      if(answered[idx]) return;
+      answered[idx] = true;
+      const userVal = normalize(input.value || '');
+      const isCorrect = item.accept.some(a => normalize(a) === userVal);
+      if(isCorrect) correctCount++;
+      resultBox.classList.add('show');
+      resultBox.classList.add(isCorrect ? 'ok' : 'no');
+      resultBox.innerHTML = '<div class="rlabel">' + (isCorrect ? '✓ 정답입니다' : '✗ 오답입니다') +
+        '</div>모범 답안: ' + item.answerDisplay;
+      input.disabled = true;
+      btn.disabled = true;
+      explain.classList.add('show');
+      updateScore();
+    }
+
+    btn.addEventListener('click', check);
+    input.addEventListener('keydown', (e) => { if(e.key === 'Enter') check(); });
+    explainBtn.addEventListener('click', () => { explain.classList.add('show'); });
+
+    btnRow.appendChild(btn);
+    btnRow.appendChild(explainBtn);
+    saWrap.appendChild(input);
+    saWrap.appendChild(btnRow);
+    saWrap.appendChild(resultBox);
+    card.appendChild(saWrap);
+  }
+
+  card.appendChild(explain);
+  quizEl.appendChild(card);
+}
+
+function shuffleForRender(item){
+  if(item.kind !== 'mc') return item;
+  const tagged = item.options.map((opt, i) => ({opt, isAnswer: i === item.answer}));
+  for(let i = tagged.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
+  }
+  return {
+    ...item,
+    options: tagged.map(t => t.opt),
+    answer: tagged.findIndex(t => t.isAnswer)
+  };
+}
+
+function renderAll(){
+  quizEl.innerHTML = '';
+  answered = new Array(QUESTIONS.length).fill(false);
+  correctCount = 0;
+  QUESTIONS.map(shuffleForRender).forEach((item, idx) => renderQuestion(item, idx));
+  updateScore();
+}
+
+document.getElementById('resetBtn').addEventListener('click', renderAll);
+
+renderAll();
+</script>
+
+</body>
+</html>
